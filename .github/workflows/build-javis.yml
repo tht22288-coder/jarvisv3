@@ -1,0 +1,27 @@
+name: Compilar Javis V2
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - run: unzip -o javis-v2.zip
+      - name: Baixar modelo de voz offline
+        run: |
+          curl -fLo m.zip https://alphacephei.com/vosk/models/vosk-model-small-pt-0.3.zip
+          unzip -q m.zip
+          mkdir -p JavisV2/app/src/main/assets
+          mv vosk-model-small-pt-0.3 JavisV2/app/src/main/assets/model-pt
+          echo pt-03 > JavisV2/app/src/main/assets/model-pt/uuid
+      - run: gradle -p JavisV2 assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JavisV2-apk
+          path: JavisV2/app/build/outputs/apk/debug/app-debug.apk
